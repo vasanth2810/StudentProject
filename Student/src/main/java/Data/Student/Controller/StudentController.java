@@ -1,83 +1,131 @@
 package Data.Student.Controller;
-import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-
+import Data.Student.DTO.StudentDto;
 import Data.Student.DTO.StudentRequestDTO;
-import Data.Student.Model.Student;
 import Data.Student.Payload.Response.ApiResponse;
-import Data.Student.Repository.StudentRepo;
 import Data.Student.Service.StudentService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-
+import org.springframework.data.domain.Sort;
 
 @RestController
-@RequestMapping("/Student") //Request Mapping is used to connect GET, POST, DELETE , PUT
-@RequiredArgsConstructor //It automatically creates a constructor for required fields.//Normally in Spring Boot we inject dependencies (like Service or Repository).
-
-//Controller receives the request and calls the service layer.
-
+@RequestMapping("/Student")
 public class StudentController {
 
     @Autowired
     private StudentService service;
 
-    @GetMapping
-    public  ResponseEntity<ApiResponse> findAll() {
-        return ResponseEntity.ok(
-            new ApiResponse(HttpStatus.OK.value(),"SUCCESS",service.listAll()));
-    }
-    //GET - MEANS SEE ALL THE DATA
+    // @GetMapping
+    // public ResponseEntity<ApiResponse> findAll() {
+    //     return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "SUCCESS", service.listAll()));
+    // }
+
+//     @GetMapping("/paged")
+// public ResponseEntity<ApiResponse> getStudents(
+//         @RequestParam(required = false) String search,
+//         @RequestParam(defaultValue = "0") int page,
+//         @RequestParam(defaultValue = "5") int size) {
+
+//     return ResponseEntity.ok(
+//         new ApiResponse(
+//             HttpStatus.OK.value(),
+//             "SUCCESS",
+//             service.listAll(search, page, size)
+//         )
+//     );
+// }
+//FILTER
+// @GetMapping("/filter")
+// public ResponseEntity<ApiResponse> filterStudents(
+//         @RequestParam(required = false) String search,
+//         @RequestParam(required = false) String city,
+//         @RequestParam(required = false) String state,
+//         @RequestParam(required = false) Boolean active,
+//         @RequestParam(defaultValue = "0") int page,
+//         @RequestParam(defaultValue = "5") int size) {
+
+//     return ResponseEntity.ok(
+//         new ApiResponse(
+//             HttpStatus.OK.value(),
+//             "FILTER + SEARCH SUCCESS",
+//             service.filterStudents(search, city, state, active, page, size)
+//         )
+//     );
+// }
+
+@GetMapping
+public ResponseEntity<ApiResponse> getStudents(
+        @RequestParam(required = false) String search,
+        @RequestParam(required = false) String city,
+        @RequestParam(required = false) String state,
+        @RequestParam(required = false) Boolean active,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "5") int size,
+        @RequestParam(defaultValue = "id") String sortBy,
+        @RequestParam(defaultValue = "asc") String direction) {
+
+    return ResponseEntity.ok(
+        new ApiResponse(
+            HttpStatus.OK.value(),
+            "SUCCESS",
+            service.getStudents(search, city, state, active, page, size, sortBy, direction)
+        )
+    );
+}
+
+
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse> getStudent(@PathVariable Integer id) {
-        return  ResponseEntity.ok(
-            new ApiResponse(HttpStatus.OK.value(),"SUCCESS",service.get(id)));
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "SUCCESS", service.get(id)));
     }
-    //POST - MEANS ADD NEW DATA
+
     @PostMapping
     public ResponseEntity<ApiResponse> addStudent(@Valid @RequestBody StudentRequestDTO dto) {
-        return ResponseEntity.ok(
-            new ApiResponse
-            (HttpStatus.OK.value(),"SUCCESS",service.save(dto))); 
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(
+                new ApiResponse(HttpStatus.CREATED.value(), "Student created successfully", service.save(dto)));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                new ApiResponse(HttpStatus.BAD_REQUEST.value(), e.getMessage(), null));
+        }
     }
-    //PUT - MEANS UPDATE THE DATA
+
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse> updateStudent(@Valid @PathVariable Integer id,@RequestBody StudentRequestDTO dto) {
-        return ResponseEntity.ok(
-            new ApiResponse(HttpStatus.OK.value(),"SUCCESS",service.update(id, dto)));
+    public ResponseEntity<ApiResponse> updateStudent(@PathVariable Integer id, @Valid @RequestBody StudentRequestDTO dto) {
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "SUCCESS", service.update(id, dto)));
     }
-    // HARD  DELETE
+
     @DeleteMapping("/{id}")
-    public ResponseEntity <ApiResponse> deleteStudent(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse> deleteStudent(@PathVariable Integer id) {
         service.delete(id);
-        return ResponseEntity.ok(
-        new ApiResponse(HttpStatus.OK.value(), "Deleted Successfully",null) );
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Deleted Successfully", null));
     }
-    
-    // SOFT DELETE
+
     @DeleteMapping("/softdelete/{id}")
     public ResponseEntity<ApiResponse> softDelete(@PathVariable Integer id) {
         service.softDelete(id);
-        return ResponseEntity.ok(
-                new ApiResponse(HttpStatus.OK.value(), "Soft Deleted Successfully", null));
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Soft Deleted Successfully", null));
     }
 
-    @GetMapping("/Student")
-    public ResponseEntity<List<ApiResponse>> getStudent(){
-        return ResponseEntity.ok(
-            new ApiResponse(HttpStatus.OK.value(),"Succesfully get After deleted",service.findDeletedByFalse()));
-        
+    @GetMapping("/active")
+    public ResponseEntity<ApiResponse> getActiveStudents() {
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "SUCCESS", service.findDeletedByFalse()));
+    }
+
+    @PutMapping("/activate/{id}")
+    public ResponseEntity<ApiResponse> activate(@PathVariable Integer id) {
+        service.activate(id);
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Student activated successfully", null));
+    }
+
+    @PutMapping("/deactivate/{id}")
+    public ResponseEntity<ApiResponse> deactivate(@PathVariable Integer id) {
+        service.deactivate(id);
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Student deactivated successfully", null));
     }
 }

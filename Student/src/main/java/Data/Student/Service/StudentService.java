@@ -2,19 +2,16 @@ package Data.Student.Service;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
-
+import org.springframework.data.domain.Page;
 import Data.Student.DTO.StudentDto;
 import Data.Student.DTO.StudentRequestDTO;
-
-
-
-@Service
 public interface StudentService {
 
-    
     List<StudentDto> listAll();
 
+    Page<StudentDto> getStudents(
+        String search, String city, String state, Boolean active,
+        int page, int size, String sortBy, String direction);
     StudentDto save(StudentRequestDTO dto);
 
     StudentDto update(Integer id, StudentRequestDTO dto);
@@ -26,4 +23,8 @@ public interface StudentService {
     void softDelete(Integer id);
     
     List<StudentDto> findDeletedByFalse();
+
+    void activate(Integer id);
+    void deactivate(Integer id);
+    
 }

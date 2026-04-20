@@ -1,5 +1,7 @@
 package Data.Student.DTO;
 
+import java.time.LocalDate;
+
 import lombok.Data;
 
 @Data
@@ -7,10 +9,23 @@ import lombok.Data;
 public class StudentResponseDTO {
     
     private Integer id;
+    private String studentCode;
     private String name;
     private String email;
-    private String course;
+    private LocalDate birthDate;
     private Integer age;
+    private String address;
+    private String city;
+    private String state;
+    private String country;
+    private Integer pincode;
+    private boolean active;
+    private boolean deleted;
+
+
+    
+    //private String course;
+    //private Integer age;
 
     // public void setid(Long id ){
     //     throw new UnsupportedOperationException("Not supported yet");
