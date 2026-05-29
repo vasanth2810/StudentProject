@@ -24,6 +24,8 @@ public class CourseRequestDTO {
     @Schema(description = "Duration of the course in years", example = "4")
     @NotNull(message = "Duration is required")
     @Min(value = 1, message = "Duration must be greater than 0")
-    @Pattern(regexp = "^[0-9]{3}$", message = "DURATION must be exactly 3 digits")
     private Integer duration;
+
+    @Schema(description = "Fees of the course", example = "50000")
+    private Double fees;
 }

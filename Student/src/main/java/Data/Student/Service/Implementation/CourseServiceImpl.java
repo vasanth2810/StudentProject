@@ -99,6 +99,7 @@ public Page<CourseResponseDTO> getCourses(
         c.setCoursename(dto.getCoursename());
         c.setDepartment(dto.getDepartment());
         c.setDuration(dto.getDuration());
+        c.setFees(dto.getFees());
         c.setActive(true);
         c.setDeleted(false);
         return mapToDto(repo.save(c));
@@ -112,6 +113,7 @@ public Page<CourseResponseDTO> getCourses(
         c.setCoursename(dto.getCoursename());
         c.setDepartment(dto.getDepartment());
         c.setDuration(dto.getDuration());
+        c.setFees(dto.getFees());
         return mapToDto(repo.save(c));
     }
 
@@ -157,6 +159,7 @@ public Page<CourseResponseDTO> getCourses(
         dto.setCoursename(c.getCoursename());
         dto.setDepartment(c.getDepartment());
         dto.setDuration(c.getDuration());
+        dto.setFees(c.getFees());
         dto.setActive(c.isActive());
         dto.setDeleted(c.isDeleted());
         return dto;

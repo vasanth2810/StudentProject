@@ -19,6 +19,9 @@ public class CourseResponseDTO {
     @Schema(description = "Duration of the course in years", example = "4")
     private Integer duration;
 
+    @Schema(description = "Fees of the course", example = "50000")
+    private Double fees;
+
     @Schema(description = "Whether the course is active", example = "true")
     private boolean active;
 

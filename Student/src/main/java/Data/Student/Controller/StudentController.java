@@ -2,16 +2,18 @@ package Data.Student.Controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import Data.Student.DTO.StudentDto;
 import Data.Student.DTO.StudentRequestDTO;
 import Data.Student.Payload.Response.ApiResponse;
 import Data.Student.Service.StudentService;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Sort;
 
 @RestController
 @RequestMapping("/Student")
@@ -127,5 +129,26 @@ public ResponseEntity<ApiResponse> getStudents(
     public ResponseEntity<ApiResponse> deactivate(@PathVariable Integer id) {
         service.deactivate(id);
         return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Student deactivated successfully", null));
+    }
+
+    @PostMapping("/bulk-upload")
+    public ResponseEntity<ApiResponse> bulkUpload(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty())
+            return ResponseEntity.badRequest().body(new ApiResponse(HttpStatus.BAD_REQUEST.value(), "File is empty", null));
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Bulk upload completed", service.bulkUpload(file)));
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportToExcel() {
+        byte[] data = service.exportToExcel();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=students.xlsx")
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(data);
+    }
+
+    @GetMapping("/reports")
+    public ResponseEntity<ApiResponse> getReports() {
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "SUCCESS", service.getReports()));
     }
 }

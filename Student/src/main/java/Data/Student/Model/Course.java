@@ -23,6 +23,8 @@ public class Course {
     @Column(nullable = false)
     private Integer duration;
 
+    private Double fees;
+
     //IS ACTIVE
 
     @Column(nullable = false)

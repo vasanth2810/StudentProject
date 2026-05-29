@@ -9,12 +9,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import Data.Student.Service.BatchBulkService;
+import org.springframework.web.multipart.MultipartFile;
+
 @RestController
 @RequestMapping("/api/batch")
 public class BatchController {
 
     @Autowired
     private BatchService service;
+
+    @Autowired
+    private BatchBulkService bulkService;
 
     // @GetMapping
     // public ResponseEntity<ApiResponse> getAllBatches() {
@@ -114,5 +120,18 @@ public ResponseEntity<ApiResponse> getBatches(
     public ResponseEntity<ApiResponse> deactivate(@PathVariable Long id) {
         service.deactivate(id);
         return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Batch deactivated successfully", null));
+    }
+
+    @PostMapping("/bulk-upload")
+    public ResponseEntity<ApiResponse> bulkUpload(@RequestParam("file") MultipartFile file) {
+        try {
+            if (file.isEmpty())
+                return ResponseEntity.badRequest().body(new ApiResponse(HttpStatus.BAD_REQUEST.value(), "File is empty", null));
+            int count = bulkService.bulkUpload(file);
+            return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), count + " batches uploaded successfully", null));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ApiResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Upload failed: " + e.getMessage(), null));
+        }
     }
 }

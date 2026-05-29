@@ -15,12 +15,20 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import Data.Student.Service.CourseBulkService;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+
 @RestController
 @RequestMapping("/api/course")
 public class CourseController {
 
     @Autowired
     private CourseService service;
+
+    @Autowired
+    private CourseBulkService bulkService;
 
     // @GetMapping
     // public ResponseEntity<ApiResponse> getAllCourses() {
@@ -124,5 +132,18 @@ public ResponseEntity<ApiResponse> getCourses(
     public ResponseEntity<ApiResponse> deactivate(@PathVariable Integer id) {
         service.deactivate(id);
         return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Course deactivated successfully", null));
+    }
+
+    @PostMapping("/bulk-upload")
+    public ResponseEntity<ApiResponse> bulkUpload(@RequestParam("file") MultipartFile file) {
+        try {
+            if (file.isEmpty())
+                return ResponseEntity.badRequest().body(new ApiResponse(HttpStatus.BAD_REQUEST.value(), "File is empty", null));
+            int count = bulkService.bulkUpload(file);
+            return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), count + " courses uploaded successfully", null));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ApiResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Upload failed: " + e.getMessage(), null));
+        }
     }
 }
